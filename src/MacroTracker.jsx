@@ -1390,6 +1390,36 @@ function runMacroMigrationV25() {
 
 runMacroMigrationV25();
 
+function runMacroMigrationV26() {
+  if (localStorage.getItem("macro_migration_v26") === "done") return;
+
+  const RECATEGORISE = ["Butter — Unsalted", "Butter - Unsalted", "Mayo (Reduced Fat)"];
+  let totalEntries = 0;
+
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith("day_")) continue;
+    let day;
+    try { day = JSON.parse(localStorage.getItem(key)); } catch { continue; }
+    if (!day?.entries?.length) continue;
+
+    let changed = false;
+    for (const entry of day.entries) {
+      if (RECATEGORISE.includes(entry.food?.name)) {
+        entry.food.cat = "Condiments";
+        changed = true;
+        totalEntries++;
+      }
+    }
+
+    if (changed) localStorage.setItem(key, JSON.stringify(day));
+  }
+
+  console.log(`Migration v26: ${totalEntries} entries recategorised to Condiments`);
+  localStorage.setItem("macro_migration_v26", "done");
+}
+
+runMacroMigrationV26();
+
 const TARGETS = {
   gym:  { cal: 2500, p: 180, c: 270, f: 85 },
   rest: { cal: 2200, p: 180, c: 210, f: 75 },
@@ -1413,8 +1443,7 @@ const FOODS = [
   { cat: "Meat", name: "Pork Loin", cal: 133, p: 25, c: 0, f: 3.5, unit: "g" },
   { cat: "Meat", name: "Pork Mince — 5%", cal: 122, p: 21, c: 0, f: 4, unit: "g" },
   { cat: "Meat", name: "Pork Sausages", cal: 268, p: 14, c: 8, f: 21, unit: "g" },
-  { cat: "Meat", name: "Rump Steak", cal: 166, p: 26, c: 0, f: 6.5, unit: "g" },
-  { cat: "Meat", name: "Sirloin Steak", cal: 193, p: 25, c: 0, f: 10, unit: "g" },
+
   { cat: "Meat", name: "Steak — Regular", cal: 170, p: 26, c: 0, f: 7, unit: "g" },
   { cat: "Meat", name: "Steak — Ribeye", cal: 291, p: 22, c: 0, f: 22, unit: "g" },
   { cat: "Meat", name: "Turkey Mince — 5%", cal: 120, p: 21, c: 0, f: 4, unit: "g" },
@@ -1435,7 +1464,7 @@ const FOODS = [
   { cat: "Produce", name: "Blackberries", cal: 43, p: 1.4, c: 10, f: 0.5, unit: "g" },
   { cat: "Produce", name: "Blueberries", cal: 57, p: 0.7, c: 14, f: 0.3, unit: "g" },
   { cat: "Produce", name: "Broccoli", cal: 34, p: 2.8, c: 7, f: 0.4, unit: "g" },
-  { cat: "Produce", name: "Butter — Unsalted", cal: 100, p: 0.1, c: 0, f: 11.4, unit: "serving", servingG: 14 },
+  { cat: "Condiments", name: "Butter — Unsalted", cal: 100, p: 0.1, c: 0, f: 11.4, unit: "serving", servingG: 14 },
   { cat: "Produce", name: "Carrots", cal: 33, p: 0.7, c: 7.7, f: 0.2, unit: "serving", servingG: 80 },
   { cat: "Produce", name: "Cauliflower", cal: 25, p: 1.9, c: 5, f: 0.3, unit: "g" },
   { cat: "Produce", name: "Chickpeas", cal: 139, p: 8, c: 23, f: 2.6, unit: "g" },
@@ -1446,7 +1475,7 @@ const FOODS = [
   { cat: "Produce", name: "Green Beans", cal: 31, p: 1.8, c: 7, f: 0.1, unit: "g" },
   { cat: "Produce", name: "Kale", cal: 49, p: 4.3, c: 9, f: 0.9, unit: "g" },
   { cat: "Produce", name: "Kidney Beans", cal: 100, p: 7, c: 18, f: 0.5, unit: "g" },
-  { cat: "Produce", name: "Mayo (Reduced Fat)", cal: 37, p: 0.1, c: 1.2, f: 3.5, unit: "serving", servingG: 1 },
+  { cat: "Condiments", name: "Mayo (Reduced Fat)", cal: 37, p: 0.1, c: 1.2, f: 3.5, unit: "serving", servingG: 1 },
   { cat: "Produce", name: "Mixed Greens", cal: 17, p: 1.5, c: 3.2, f: 0.2, unit: "g" },
   { cat: "Produce", name: "Onion", cal: 60, p: 1.7, c: 14, f: 0.15, unit: "serving", servingG: 150 },
   { cat: "Produce", name: "Potato", cal: 77, p: 2, c: 17.5, f: 0.1, unit: "g" },
