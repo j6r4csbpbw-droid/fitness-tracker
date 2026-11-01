@@ -1480,7 +1480,7 @@ const FOODS = [
   { cat: "Produce", name: "Onion", cal: 60, p: 1.7, c: 14, f: 0.15, unit: "serving", servingG: 150 },
   { cat: "Produce", name: "Potato", cal: 77, p: 2, c: 17.5, f: 0.1, unit: "g" },
   { cat: "Produce", name: "Red Cabbage", cal: 31, p: 1.4, c: 7, f: 0.2, unit: "g" },
-  { cat: "Produce", name: "Red Lentils", cal: 352, p: 23, c: 63, f: 1.2, unit: "g" },
+  { cat: "Produce", name: "Lentils", cal: 88, p: 6.5, c: 12.5, f: 0.4, unit: "g" },
   { cat: "Produce", name: "Spinach", cal: 23, p: 2.9, c: 3.6, f: 0.4, unit: "g" },
   { cat: "Produce", name: "Sweet Potato", cal: 86, p: 1.6, c: 20, f: 0.1, unit: "g" },
   { cat: "Produce", name: "Tofu", cal: 66, p: 6.5, c: 2, f: 3.5, unit: "g" },
