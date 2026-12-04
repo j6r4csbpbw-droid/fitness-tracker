@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { getTargets, fatStatus, scoreDay } from "./targets.js";
 
 const STORAGE_KEY = "macroTracker";
 
@@ -1420,10 +1421,26 @@ function runMacroMigrationV26() {
 
 runMacroMigrationV26();
 
-const TARGETS = {
-  gym:  { cal: 2500, p: 180, c: 270, f: 85 },
-  rest: { cal: 2200, p: 180, c: 210, f: 75 },
-};
+function runMacroMigrationV27() {
+  if (localStorage.getItem('macro_migration_v27') === 'done') return;
+  const months = new Set();
+  for (const key of Object.keys(localStorage)) {
+    if (!/^day_\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+    const dateStr = key.slice(4);
+    if (dateStr < '2026-12-01') continue;
+    try {
+      const d = JSON.parse(localStorage.getItem(key));
+      if (!d || !d.totals) continue;
+      d.targets = getTargets(dateStr, d.isGym ?? true);
+      d.score = scoreDay(d.totals, d.targets);
+      localStorage.setItem(key, JSON.stringify(d));
+      months.add(dateStr.slice(0, 7));
+    } catch {}
+  }
+  for (const m of months) localStorage.removeItem(`month_${m}`);
+  localStorage.setItem('macro_migration_v27', 'done');
+}
+runMacroMigrationV27();
 
 const FOODS = [
   { cat: "Meat", name: "Beef Mince — 20%", cal: 196, p: 17, c: 0, f: 14, unit: "g" },
@@ -1576,13 +1593,6 @@ function getStatus(val, target) {
 
 function getPStatus(val, tgt) {
   return val >= tgt ? "hit" : getStatus(val, tgt);
-}
-
-function getFatStatus(fatVal, isGym) {
-  const fatMax = isGym ? 85 : 75;
-  const fatMin = fatMax * 0.51;
-  if (fatVal >= fatMin && fatVal <= fatMax * 1.05) return "hit";
-  return "over";
 }
 
 const STATUS_COLOR = { hit: "#22c55e", over: "#ef4444" };
@@ -1771,9 +1781,9 @@ function SummaryCard({ totals, target, isGym, onReset, onEdit, onClearAll }) {
     { label: "Fat",      val: Math.round(totals.f),   tgt: target.f,   unit: "g",    dot: "#10b981" },
   ];
   const score = items.filter(({ label, val, tgt }) =>
-    label === "Fat"     ? getFatStatus(val, isGym) === "hit" :
-    label === "Protein" ? getPStatus(val, tgt)     === "hit" :
-                          getStatus(val, tgt)       === "hit"
+    label === "Fat"     ? fatStatus(val, tgt)   === "hit" :
+    label === "Protein" ? getPStatus(val, tgt)  === "hit" :
+                          getStatus(val, tgt)   === "hit"
   ).length;
 
   return (
@@ -1790,8 +1800,8 @@ function SummaryCard({ totals, target, isGym, onReset, onEdit, onClearAll }) {
 
       <div style={{ background: "#fff", border: "1px solid #f0f0f0", borderTop: "none" }}>
         {items.map(({ label, val, tgt, unit, dot }, i) => {
-          const s = label === "Fat"     ? getFatStatus(val, isGym) :
-                    label === "Protein" ? getPStatus(val, tgt)     :
+          const s = label === "Fat"     ? fatStatus(val, tgt)  :
+                    label === "Protein" ? getPStatus(val, tgt) :
                                           getStatus(val, tgt);
           const col = STATUS_COLOR[s];
           const pct = Math.min((val / tgt) * 100, 110);
@@ -1931,7 +1941,7 @@ export default function MacroTracker() {
     setWorkingDate(newDate);
   }
 
-  const target = TARGETS[isGym ? "gym" : "rest"];
+  const target = getTargets(formatDateKey(workingDate), isGym);
   const totals = {
     cal: log.reduce((a, e) => a + e.macros.cal, 0),
     p:   log.reduce((a, e) => a + e.macros.p, 0),
@@ -2063,12 +2073,7 @@ export default function MacroTracker() {
           </button>
           <button onClick={() => {
               const dateKey = formatDateKey(workingDate);
-              const score = [
-                Math.abs(totals.cal / target.cal - 1) <= 0.05,
-                Math.abs(totals.p   / target.p   - 1) <= 0.05,
-                Math.abs(totals.c   / target.c   - 1) <= 0.05,
-                getFatStatus(totals.f, isGym) === "hit",
-              ].filter(Boolean).length;
+              const score = scoreDay(totals, target);
               localStorage.setItem(`day_${dateKey}`, JSON.stringify({
                 date: dateKey, isGym, targets: target, totals, score, entries: [...log],
               }));

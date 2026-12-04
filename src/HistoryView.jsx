@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AddModal } from "./MacroTracker.jsx";
+import { getTargets, fatStatus, scoreDay } from "./targets.js";
 
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const SHORT_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7,8 +8,6 @@ const DAY_ABBR = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
 const TIGHT = 0.05;
 const LOOSE = 0.10;
-const GYM_TARGETS  = { cal: 2500, p: 180, c: 270, f: 85 };
-const REST_TARGETS = { cal: 2200, p: 180, c: 210, f: 75 };
 const MC = { p: "#3b82f6", c: "#b45309", f: "#059669" };
 
 function getStatus(val, target) {
@@ -23,13 +22,6 @@ function getPStatus(val, tgt) {
 function getPStatusColor(val, tgt) {
   if (val >= tgt) return "#22c55e";
   return statusColor(val, tgt);
-}
-
-function getFatStatus(fatVal, isGym) {
-  const fatMax = isGym ? 85 : 75;
-  const fatMin = fatMax * 0.51;
-  if (fatVal >= fatMin && fatVal <= fatMax * 1.05) return "hit";
-  return "over";
 }
 
 const STATUS_COLOR = { hit: "#22c55e", over: "#ef4444" };
@@ -149,7 +141,7 @@ function DayRow({ dateStr, data, onEdit, onDelete }) {
   const { isGym, targets, totals } = data;
   const calColor = STATUS_COLOR[getStatus(totals.cal, targets.cal)];
   const pColor   = STATUS_COLOR[getPStatus(totals.p, targets.p)];
-  const fColor   = STATUS_COLOR[getFatStatus(totals.f, isGym)];
+  const fColor   = STATUS_COLOR[fatStatus(totals.f, targets.f)];
   return (
     <div style={{ padding: "8px 12px", background: "#fff", borderBottom: "0.5px solid #f0f0f0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
@@ -195,16 +187,11 @@ function EditDayModal({ dateStr, dayData, onSave, onClose }) {
     f:   entries.reduce((a, e) => a + e.macros.f, 0),
   };
 
-  const tgt = isGym ? GYM_TARGETS : REST_TARGETS;
+  const tgt = getTargets(dateStr, isGym);
   const dCalColor = STATUS_COLOR[getStatus(totals.cal, tgt.cal)];
   const dPColor   = STATUS_COLOR[getPStatus(totals.p, tgt.p)];
-  const dFColor   = STATUS_COLOR[getFatStatus(totals.f, isGym)];
-  const liveScore = [
-    getStatus(totals.cal, tgt.cal),
-    getStatus(totals.p, tgt.p),
-    getStatus(totals.cal, tgt.cal),
-    getFatStatus(totals.f, isGym),
-  ].filter(s => s === "hit").length;
+  const dFColor   = STATUS_COLOR[fatStatus(totals.f, tgt.f)];
+  const liveScore = scoreDay(totals, tgt);
 
   function handleSave() {
     const updated = { ...dayData, isGym, targets: tgt, totals, score: liveScore, entries };
@@ -318,8 +305,11 @@ function ThisMonthTab() {
   const avgP   = n > 0 ? sortedDates.reduce((s, ds) => s + (dayMap[ds].totals?.p   ?? 0), 0) / n : 0;
   const avgC   = n > 0 ? sortedDates.reduce((s, ds) => s + (dayMap[ds].totals?.c   ?? 0), 0) / n : 0;
   const avgF   = n > 0 ? sortedDates.reduce((s, ds) => s + (dayMap[ds].totals?.f   ?? 0), 0) / n : 0;
-  const avgCalCol = statusColor(avgCal, GYM_TARGETS.cal);
-  const avgPCol   = getPStatusColor(avgP, GYM_TARGETS.p);
+  const monthStr  = `${year}-${String(month + 1).padStart(2, "0")}-01`;
+  const gymRef    = getTargets(monthStr, true);
+  const restRef   = getTargets(monthStr, false);
+  const avgCalCol = statusColor(avgCal, gymRef.cal);
+  const avgPCol   = getPStatusColor(avgP, gymRef.p);
 
   function navigate(dir) {
     let m = month + dir, y = year;
@@ -358,8 +348,8 @@ function ThisMonthTab() {
         </button>
       </div>
 
-      <TargetBlock label="TARGET (GYM)"  targets={GYM_TARGETS}  borderBottom="0.5px solid #d0d8e8" />
-      <TargetBlock label="TARGET (REST)" targets={REST_TARGETS} borderBottom="2px solid #c7d7f0" />
+      <TargetBlock label="TARGET (GYM)"  targets={gymRef}  borderBottom="0.5px solid #d0d8e8" />
+      <TargetBlock label="TARGET (REST)" targets={restRef} borderBottom="2px solid #c7d7f0" />
 
       {n > 0 && (
         <div style={{ padding: "8px 12px", background: "#eef2f8", borderBottom: "1px solid #d8e2f0",
@@ -407,7 +397,7 @@ function MonthlyTab() {
 
   return (
     <div>
-      <TargetBlock label="TARGET (GYM — DAILY REF)" targets={GYM_TARGETS} borderBottom="2px solid #c7d7f0" />
+      <TargetBlock label="TARGET (GYM — DAILY REF)" targets={getTargets(new Date().toLocaleDateString("en-CA"), true)} borderBottom="2px solid #c7d7f0" />
 
       {monthKeys.length === 0 ? (
         <div style={{ padding: "40px 16px", textAlign: "center", color: "#ccc", fontSize: 13 }}>

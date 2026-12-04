@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import MacroTracker from "./MacroTracker.jsx";
 import FoodLibrary from "./FoodLibrary.jsx";
 import HistoryView from "./HistoryView.jsx";
+import { getTargets } from "./targets.js";
 
 function performMonthRollup() {
   const now = new Date();
@@ -46,7 +47,7 @@ function performMonthRollup() {
 
     if (count === 0) continue;
 
-    const targets = gymTargets || { cal: 2850, p: 180, c: 340, f: 94 };
+    const targets = gymTargets || getTargets(`${ym}-01`, true);
     localStorage.setItem(`month_${ym}`, JSON.stringify({
       year: y, month: m - 1, daysInMonth: dim,
       daysLogged: count,
