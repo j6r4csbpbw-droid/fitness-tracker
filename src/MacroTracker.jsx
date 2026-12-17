@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { getTargets, fatStatus, scoreDay } from "./targets.js";
+import { migrateV29 } from "./migrateV29.js";
 
 const STORAGE_KEY = "macroTracker";
 
@@ -1441,6 +1442,7 @@ function runMacroMigrationV27() {
   localStorage.setItem('macro_migration_v27', 'done');
 }
 runMacroMigrationV27();
+migrateV29();
 
 const FOODS = [
   { cat: "Meat", name: "Beef Mince — 20%", cal: 196, p: 17, c: 0, f: 14, unit: "g" },
@@ -1552,7 +1554,7 @@ const FOODS = [
   { cat: "Dirty", name: "Dark Chocolate", cal: 598, p: 7, c: 20, f: 50, unit: "g" },
   { cat: "Dirty", name: "Dessert", cal: 285, p: 5, c: 32.5, f: 15, unit: "serving", servingG: 1 },
   { cat: "Dirty", name: "Double Beef Burger", cal: 720, p: 42, c: 38, f: 44, unit: "serving", servingG: 1 },
-  { cat: "Dirty", name: "Fish & Chips", cal: 1240, p: 58, c: 128, f: 52, unit: "serving", servingG: 1 },
+  { cat: "Dirty", name: "Fish & Chips", cal: 976, p: 54.9, c: 105.3, f: 36.1, unit: "serving", servingG: 1 },
   { cat: "Dirty", name: "Fried Chicken", cal: 435, p: 33, c: 18, f: 26, unit: "serving", servingG: 150 },
   { cat: "Dirty", name: "Fries", cal: 530, p: 6, c: 68, f: 26, unit: "serving", servingG: 200 },
   { cat: "Dirty", name: "Gin", cal: 97, p: 0, c: 0, f: 0, unit: "serving", servingG: 44 },
