@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { getTargets, fatStatus, scoreDay } from "./targets.js";
 import { migrateV29 } from "./migrateV29.js";
+import { schedulePush } from "./gistSync.js";
 
 const STORAGE_KEY = "macroTracker";
 
@@ -1952,6 +1953,12 @@ export default function MacroTracker() {
   };
 
   const isOnToday = formatDateKey(workingDate) === formatDateKey(new Date());
+
+  // Widget sync: when today's log changes, send today's totals to the gist (no-op until set up in Sync).
+  useEffect(() => {
+    if (!isOnToday) return;
+    schedulePush({ date: formatDateKey(workingDate), isGym, totals, targets: target });
+  }, [isOnToday, isGym, totals.cal, totals.p, totals.c, totals.f]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div style={{ fontFamily: "system-ui, sans-serif", background: "#f8f8f8", minHeight: "100vh", paddingBottom: 90 }}>

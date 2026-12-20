@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import MacroTracker from "./MacroTracker.jsx";
 import FoodLibrary from "./FoodLibrary.jsx";
 import HistoryView from "./HistoryView.jsx";
+import SyncSettings from "./SyncSettings.jsx";
 import { getTargets } from "./targets.js";
 
 function performMonthRollup() {
@@ -74,7 +75,7 @@ export default function App() {
         display: "flex", background: "#fff", borderBottom: "1px solid #e5e5e5",
         position: "sticky", top: 0, zIndex: 50,
       }}>
-        {[["tracker", "📊 Tracker"], ["library", "📚 Library"], ["history", "📅 History"]].map(([key, label]) => (
+        {[["tracker", "📊 Tracker"], ["library", "📚 Library"], ["history", "📅 History"], ["sync", "🔄 Sync"]].map(([key, label]) => (
           <button key={key} onClick={() => { setView(key); if (key === "history") setHistoryKey(k => k + 1); }}
             style={{
               flex: 1, padding: "13px 0", border: "none", cursor: "pointer",
@@ -90,6 +91,7 @@ export default function App() {
       <div style={{ display: view === "tracker" ? undefined : "none" }}><MacroTracker /></div>
       <div style={{ display: view === "library" ? undefined : "none" }}><FoodLibrary /></div>
       <div style={{ display: view === "history" ? undefined : "none" }}><HistoryView key={historyKey} /></div>
+      {view === "sync" && <SyncSettings />}
     </div>
   );
 }
