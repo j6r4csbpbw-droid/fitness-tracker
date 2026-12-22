@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { getTargets, fatStatus, scoreDay } from "./targets.js";
 import { migrateV29 } from "./migrateV29.js";
+import { migrateV30 } from "./migrateV30.js";
 import { schedulePush } from "./gistSync.js";
 
 const STORAGE_KEY = "macroTracker";
@@ -1444,6 +1445,7 @@ function runMacroMigrationV27() {
 }
 runMacroMigrationV27();
 migrateV29();
+migrateV30();
 
 const FOODS = [
   { cat: "Meat", name: "Beef Mince — 20%", cal: 196, p: 17, c: 0, f: 14, unit: "g" },
@@ -1451,11 +1453,11 @@ const FOODS = [
   { cat: "Meat", name: "Chicken — Breaded (M&S)", cal: 181, p: 14.7, c: 10.8, f: 8.4, unit: "g" },
   { cat: "Meat", name: "Chicken Breast — Skinless", cal: 120, p: 23, c: 0, f: 2, unit: "g" },
   { cat: "Meat", name: "Chicken Drumstick — Skin-On", cal: 175, p: 19.8, c: 0, f: 10.5, unit: "g" },
-  { cat: "Meat", name: "Chicken Drumstick — Skinless", cal: 91, p: 18, c: 0, f: 2.8, unit: "g" },
+  { cat: "Meat", name: "Chicken Drumstick — Skinless", cal: 67, p: 11.8, c: 0, f: 2.1, unit: "g" },
   { cat: "Meat", name: "Chicken Leg — Skin-On", cal: 157, p: 13, c: 0, f: 10.2, unit: "g" },
-  { cat: "Meat", name: "Chicken Leg — Skinless", cal: 115, p: 15, c: 0, f: 4.4, unit: "g" },
+  { cat: "Meat", name: "Chicken Leg — Skinless", cal: 85, p: 11.6, c: 0, f: 4.2, unit: "g" },
   { cat: "Meat", name: "Chicken Thigh — Skin-On", cal: 156, p: 15, c: 0, f: 11.5, unit: "g" },
-  { cat: "Meat", name: "Chicken Thigh — Skinless", cal: 119, p: 16, c: 0, f: 5.7, unit: "g" },
+  { cat: "Meat", name: "Chicken Thigh — Skinless", cal: 96, p: 11.7, c: 0, f: 5.5, unit: "g" },
   { cat: "Meat", name: "Duck Breast — Skin-On", cal: 219, p: 16, c: 0.7, f: 17, unit: "g" },
   { cat: "Meat", name: "Lamb Chops", cal: 218, p: 22, c: 0, f: 14, unit: "g" },
   { cat: "Meat", name: "Lamb Mince — 20%", cal: 216, p: 16, c: 0, f: 16.5, unit: "g" },
